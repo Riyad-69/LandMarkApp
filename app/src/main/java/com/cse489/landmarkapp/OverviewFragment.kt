@@ -6,9 +6,10 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import org.osmdroid.config.Configuration
+import org.osmdroid.tileprovider.tilesource.TileSourceFactory
 import org.osmdroid.util.GeoPoint
 import org.osmdroid.views.MapView
-import org.osmdroid.tileprovider.tilesource.TileSourceFactory
+import org.osmdroid.views.overlay.Marker
 
 class OverviewFragment : Fragment() {
 
@@ -44,6 +45,18 @@ class OverviewFragment : Fragment() {
         val controller = mapView.controller
         controller.setZoom(7.0)
         controller.setCenter(bangladesh)
+
+        // Add a marker on Bangladesh
+        val marker = Marker(mapView)
+        marker.position = bangladesh
+        marker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
+        marker.title = "Bangladesh"
+
+        // ⭐ Custom icon (marker.png in drawable folder)
+        marker.icon = resources.getDrawable(R.drawable.marker, null)
+
+        mapView.overlays.add(marker)
+        mapView.invalidate()
     }
 
     override fun onResume() {
