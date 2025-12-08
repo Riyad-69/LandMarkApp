@@ -17,6 +17,7 @@ import retrofit2.Callback
 import retrofit2.Response
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.RequestBody.Companion.toRequestBody
+import com.google.android.material.snackbar.Snackbar
 
 
 class NewEntryFragment : Fragment() {
@@ -77,7 +78,8 @@ class NewEntryFragment : Fragment() {
             .enqueue(object : Callback<Void> {
                 override fun onResponse(call: Call<Void>, response: Response<Void>) {
                     if (response.isSuccessful) {
-                        Toast.makeText(requireContext(), "Landmark created!", Toast.LENGTH_SHORT).show()
+                        // ✅ Success → use Snackbar
+                        Snackbar.make(requireView(), "Landmark created!", Snackbar.LENGTH_SHORT).show()
 
                         // Clear fields after success
                         editTitle.text.clear()
@@ -86,6 +88,7 @@ class NewEntryFragment : Fragment() {
                     } else {
                         Toast.makeText(requireContext(), "Failed to create landmark", Toast.LENGTH_SHORT).show()
                     }
+
                 }
 
                 override fun onFailure(call: Call<Void>, t: Throwable) {

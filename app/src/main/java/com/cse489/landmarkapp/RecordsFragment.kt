@@ -1,11 +1,10 @@
 package com.cse489.landmarkapp
 
 import android.os.Bundle
-import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -45,28 +44,28 @@ class RecordsFragment : Fragment() {
                 call: Call<List<Landmark>>,
                 response: Response<List<Landmark>>
             ) {
-                Log.d("API_DEBUG", "Response code: ${response.code()}")
-                Log.d("API_DEBUG", "Raw body: ${response.body()}")
-
                 if (response.isSuccessful && response.body() != null) {
                     val data = response.body()!!
-
-                    if (data.isEmpty()) {
-                        Toast.makeText(requireContext(), "No records found on server", Toast.LENGTH_SHORT).show()
-                    }
 
                     landmarks.clear()
                     landmarks.addAll(data)
                     adapter.notifyDataSetChanged()
                 } else {
-                    Toast.makeText(requireContext(), "Failed to load data (server error)", Toast.LENGTH_SHORT).show()
+                    showErrorDialog("Failed to load data from server.")
                 }
             }
 
             override fun onFailure(call: Call<List<Landmark>>, t: Throwable) {
-                Log.e("API_DEBUG", "Error calling API", t)
-                Toast.makeText(requireContext(), "Network error: ${t.message}", Toast.LENGTH_SHORT).show()
+                showErrorDialog("Network error: ${t.message}")
             }
         })
+    }
+
+    private fun showErrorDialog(message: String) {
+        AlertDialog.Builder(requireContext())
+            .setTitle("Error")
+            .setMessage(message)
+            .setPositiveButton("OK", null)
+            .show()
     }
 }

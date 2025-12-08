@@ -12,6 +12,7 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.Fragment
+import com.bumptech.glide.Glide
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import org.osmdroid.config.Configuration
 import org.osmdroid.tileprovider.tilesource.TileSourceFactory
@@ -21,7 +22,6 @@ import org.osmdroid.views.overlay.Marker
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
-import com.bumptech.glide.Glide
 
 class OverviewFragment : Fragment() {
 
@@ -75,8 +75,6 @@ class OverviewFragment : Fragment() {
         mapView.overlays.clear()
 
         for (item in landmarks) {
-
-            // Skip invalid coordinates
             if (item.lat.isNullOrEmpty() || item.lon.isNullOrEmpty()) continue
 
             val lat = item.lat.toDoubleOrNull()
@@ -87,11 +85,9 @@ class OverviewFragment : Fragment() {
             marker.position = GeoPoint(lat, lon)
             marker.title = item.title.ifBlank { "Untitled" }
 
-            // ✅ Custom marker icon
             marker.icon = resources.getDrawable(R.drawable.marker, null)
             marker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
 
-            // ✅ Show bottom sheet when marker is tapped
             marker.setOnMarkerClickListener { _, _ ->
                 showBottomSheet(item)
                 true
@@ -112,10 +108,8 @@ class OverviewFragment : Fragment() {
         val btnEdit = view.findViewById<Button>(R.id.btnEdit)
         val btnDelete = view.findViewById<Button>(R.id.btnDelete)
 
-        // Set title
         titleText.text = if (landmark.title.isNotBlank()) landmark.title else "Untitled"
 
-// Load real image from API with Glide
         if (!landmark.image.isNullOrEmpty()) {
             val fullUrl = "https://labs.anontech.info/cse489/t3/${landmark.image}"
             Glide.with(requireContext())
@@ -127,14 +121,11 @@ class OverviewFragment : Fragment() {
             imageView.setImageResource(R.mipmap.ic_launcher)
         }
 
-
-        // ⭐ Edit → open edit dialog
         btnEdit.setOnClickListener {
             dialog.dismiss()
             showEditDialog(landmark)
         }
 
-        // ⭐ Delete → call DELETE API
         btnDelete.setOnClickListener {
             ApiClient.api.deleteLandmark(landmark.id).enqueue(object : Callback<Void> {
                 override fun onResponse(call: Call<Void>, response: Response<Void>) {
@@ -144,8 +135,6 @@ class OverviewFragment : Fragment() {
                             "Deleted: ${landmark.title}",
                             Toast.LENGTH_SHORT
                         ).show()
-
-                        // Refresh markers on the map
                         mapView.overlays.clear()
                         loadMarkersFromApi()
                     } else {
@@ -173,7 +162,6 @@ class OverviewFragment : Fragment() {
         dialog.show()
     }
 
-    // ✅ Edit dialog + PUT /api.php
     private fun showEditDialog(landmark: Landmark) {
         val dialogView = layoutInflater.inflate(R.layout.dialog_edit_landmark, null)
 
@@ -183,7 +171,6 @@ class OverviewFragment : Fragment() {
         val btnSaveChanges = dialogView.findViewById<Button>(R.id.btnSaveChanges)
         val btnCancelEdit = dialogView.findViewById<Button>(R.id.btnCancelEdit)
 
-        // Prefill current values
         editTitleDialog.setText(landmark.title)
         editLatDialog.setText(landmark.lat ?: "")
         editLonDialog.setText(landmark.lon ?: "")
@@ -215,8 +202,6 @@ class OverviewFragment : Fragment() {
                                 "Updated: $newTitle",
                                 Toast.LENGTH_SHORT
                             ).show()
-
-                            // Refresh markers from server
                             mapView.overlays.clear()
                             loadMarkersFromApi()
                         } else {

@@ -1,5 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="black">#FF000000</color>
-    <color name="white">#FFFFFFFF</color>
+
+    <!-- Light theme colors -->
+    <color name="primary">#0057D9</color>
+    <color name="onPrimary">#FFFFFF</color>
+
+    <color name="secondary">#1B73E8</color>
+    <color name="onSecondary">#FFFFFF</color>
+
+    <!-- Dark theme colors -->
+    <color name="primary_dark">#0A2A43</color>
+    <color name="onPrimary_dark">#FFFFFF</color>
+
+    <color name="secondary_dark">#124364</color>
+    <color name="onSecondary_dark">#FFFFFF</color>
+
 </resources>
