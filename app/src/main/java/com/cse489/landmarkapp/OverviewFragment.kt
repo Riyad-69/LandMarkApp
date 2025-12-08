@@ -6,9 +6,11 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
+import android.widget.EditText
 import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.Fragment
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import org.osmdroid.config.Configuration
@@ -19,6 +21,7 @@ import org.osmdroid.views.overlay.Marker
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
+import com.bumptech.glide.Glide
 
 class OverviewFragment : Fragment() {
 
@@ -69,6 +72,8 @@ class OverviewFragment : Fragment() {
     }
 
     private fun addMarkers(landmarks: List<Landmark>) {
+        mapView.overlays.clear()
+
         for (item in landmarks) {
 
             // Skip invalid coordinates
@@ -107,42 +112,135 @@ class OverviewFragment : Fragment() {
         val btnEdit = view.findViewById<Button>(R.id.btnEdit)
         val btnDelete = view.findViewById<Button>(R.id.btnDelete)
 
-        // Set data
+        // Set title
         titleText.text = if (landmark.title.isNotBlank()) landmark.title else "Untitled"
-        // For now, just a placeholder image. Later we will load real image with Glide.
-        imageView.setImageResource(R.mipmap.ic_launcher)
 
-        btnEdit.setOnClickListener {
-            Toast.makeText(requireContext(), "Edit ${landmark.title}", Toast.LENGTH_SHORT).show()
-            dialog.dismiss()
+// Load real image from API with Glide
+        if (!landmark.image.isNullOrEmpty()) {
+            val fullUrl = "https://labs.anontech.info/cse489/t3/${landmark.image}"
+            Glide.with(requireContext())
+                .load(fullUrl)
+                .placeholder(R.mipmap.ic_launcher)
+                .error(R.mipmap.ic_launcher)
+                .into(imageView)
+        } else {
+            imageView.setImageResource(R.mipmap.ic_launcher)
         }
 
+
+        // ⭐ Edit → open edit dialog
+        btnEdit.setOnClickListener {
+            dialog.dismiss()
+            showEditDialog(landmark)
+        }
+
+        // ⭐ Delete → call DELETE API
         btnDelete.setOnClickListener {
-            // Call DELETE /api.php?id=landmark.id
             ApiClient.api.deleteLandmark(landmark.id).enqueue(object : Callback<Void> {
                 override fun onResponse(call: Call<Void>, response: Response<Void>) {
                     if (response.isSuccessful) {
-                        Toast.makeText(requireContext(), "Deleted: ${landmark.title}", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(
+                            requireContext(),
+                            "Deleted: ${landmark.title}",
+                            Toast.LENGTH_SHORT
+                        ).show()
 
                         // Refresh markers on the map
                         mapView.overlays.clear()
                         loadMarkersFromApi()
                     } else {
-                        Toast.makeText(requireContext(), "Failed to delete on server", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(
+                            requireContext(),
+                            "Failed to delete on server",
+                            Toast.LENGTH_SHORT
+                        ).show()
                     }
                     dialog.dismiss()
                 }
 
                 override fun onFailure(call: Call<Void>, t: Throwable) {
-                    Toast.makeText(requireContext(), "Delete error: ${t.message}", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(
+                        requireContext(),
+                        "Delete error: ${t.message}",
+                        Toast.LENGTH_SHORT
+                    ).show()
                     dialog.dismiss()
                 }
             })
         }
 
-
         dialog.setContentView(view)
         dialog.show()
+    }
+
+    // ✅ Edit dialog + PUT /api.php
+    private fun showEditDialog(landmark: Landmark) {
+        val dialogView = layoutInflater.inflate(R.layout.dialog_edit_landmark, null)
+
+        val editTitleDialog = dialogView.findViewById<EditText>(R.id.editTitleDialog)
+        val editLatDialog = dialogView.findViewById<EditText>(R.id.editLatDialog)
+        val editLonDialog = dialogView.findViewById<EditText>(R.id.editLonDialog)
+        val btnSaveChanges = dialogView.findViewById<Button>(R.id.btnSaveChanges)
+        val btnCancelEdit = dialogView.findViewById<Button>(R.id.btnCancelEdit)
+
+        // Prefill current values
+        editTitleDialog.setText(landmark.title)
+        editLatDialog.setText(landmark.lat ?: "")
+        editLonDialog.setText(landmark.lon ?: "")
+
+        val alertDialog = AlertDialog.Builder(requireContext())
+            .setView(dialogView)
+            .create()
+
+        btnCancelEdit.setOnClickListener {
+            alertDialog.dismiss()
+        }
+
+        btnSaveChanges.setOnClickListener {
+            val newTitle = editTitleDialog.text.toString().trim()
+            val newLat = editLatDialog.text.toString().trim()
+            val newLon = editLonDialog.text.toString().trim()
+
+            if (newTitle.isEmpty() || newLat.isEmpty() || newLon.isEmpty()) {
+                Toast.makeText(requireContext(), "Please fill all fields", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+
+            ApiClient.api.updateLandmark(landmark.id, newTitle, newLat, newLon)
+                .enqueue(object : Callback<Void> {
+                    override fun onResponse(call: Call<Void>, response: Response<Void>) {
+                        if (response.isSuccessful) {
+                            Toast.makeText(
+                                requireContext(),
+                                "Updated: $newTitle",
+                                Toast.LENGTH_SHORT
+                            ).show()
+
+                            // Refresh markers from server
+                            mapView.overlays.clear()
+                            loadMarkersFromApi()
+                        } else {
+                            Toast.makeText(
+                                requireContext(),
+                                "Failed to update on server",
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        }
+                        alertDialog.dismiss()
+                    }
+
+                    override fun onFailure(call: Call<Void>, t: Throwable) {
+                        Toast.makeText(
+                            requireContext(),
+                            "Update error: ${t.message}",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                        alertDialog.dismiss()
+                    }
+                })
+        }
+
+        alertDialog.show()
     }
 
     override fun onResume() {
