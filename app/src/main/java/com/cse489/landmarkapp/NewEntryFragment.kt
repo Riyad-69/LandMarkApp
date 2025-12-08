@@ -1,59 +1,96 @@
 package com.cse489.landmarkapp
 
 import android.os.Bundle
-import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Button
+import android.widget.EditText
+import android.widget.ImageView
+import android.widget.Toast
+import androidx.fragment.app.Fragment
+import okhttp3.MediaType.Companion.toMediaTypeOrNull
+import okhttp3.RequestBody
+import okhttp3.RequestBody.Companion.toRequestBody
+import retrofit2.Call
+import retrofit2.Callback
+import retrofit2.Response
+import okhttp3.MediaType.Companion.toMediaTypeOrNull
+import okhttp3.RequestBody.Companion.toRequestBody
 
-// TODO: Rename parameter arguments, choose names that match
-// the fragment initialization parameters, e.g. ARG_ITEM_NUMBER
-private const val ARG_PARAM1 = "param1"
-private const val ARG_PARAM2 = "param2"
 
-/**
- * A simple [Fragment] subclass.
- * Use the [NewEntryFragment.newInstance] factory method to
- * create an instance of this fragment.
- */
 class NewEntryFragment : Fragment() {
-    // TODO: Rename and change types of parameters
-    private var param1: String? = null
-    private var param2: String? = null
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        arguments?.let {
-            param1 = it.getString(ARG_PARAM1)
-            param2 = it.getString(ARG_PARAM2)
-        }
-    }
+    private lateinit var editTitle: EditText
+    private lateinit var editLat: EditText
+    private lateinit var editLon: EditText
+    private lateinit var btnPickImage: Button
+    private lateinit var imagePreview: ImageView
+    private lateinit var btnSave: Button
 
     override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?,
+        inflater: LayoutInflater,
+        container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        // Inflate the layout for this fragment
         return inflater.inflate(R.layout.fragment_new_entry, container, false)
     }
 
-    companion object {
-        /**
-         * Use this factory method to create a new instance of
-         * this fragment using the provided parameters.
-         *
-         * @param param1 Parameter 1.
-         * @param param2 Parameter 2.
-         * @return A new instance of fragment NewEntryFragment.
-         */
-        // TODO: Rename and change types and number of parameters
-        @JvmStatic
-        fun newInstance(param1: String, param2: String) =
-            NewEntryFragment().apply {
-                arguments = Bundle().apply {
-                    putString(ARG_PARAM1, param1)
-                    putString(ARG_PARAM2, param2)
-                }
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+
+        editTitle = view.findViewById(R.id.editTitle)
+        editLat = view.findViewById(R.id.editLat)
+        editLon = view.findViewById(R.id.editLon)
+        btnPickImage = view.findViewById(R.id.btnPickImage)
+        imagePreview = view.findViewById(R.id.imagePreview)
+        btnSave = view.findViewById(R.id.btnSave)
+
+        // Image picker not implemented yet
+        btnPickImage.setOnClickListener {
+            Toast.makeText(requireContext(), "Image picker not implemented yet", Toast.LENGTH_SHORT).show()
+        }
+
+        btnSave.setOnClickListener {
+            val title = editTitle.text.toString().trim()
+            val lat = editLat.text.toString().trim()
+            val lon = editLon.text.toString().trim()
+
+            if (title.isEmpty() || lat.isEmpty() || lon.isEmpty()) {
+                Toast.makeText(requireContext(), "Please fill all fields", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
             }
+
+            createLandmarkOnServer(title, lat, lon)
+        }
+    }
+
+    private fun createLandmarkOnServer(title: String, lat: String, lon: String) {
+        val mediaType = "text/plain".toMediaTypeOrNull()
+
+        val titleBody: RequestBody = title.toRequestBody(mediaType)
+        val latBody: RequestBody = lat.toRequestBody(mediaType)
+        val lonBody: RequestBody = lon.toRequestBody(mediaType)
+
+        // For now, no image file → send null
+        ApiClient.api.createLandmark(titleBody, latBody, lonBody, null)
+            .enqueue(object : Callback<Void> {
+                override fun onResponse(call: Call<Void>, response: Response<Void>) {
+                    if (response.isSuccessful) {
+                        Toast.makeText(requireContext(), "Landmark created!", Toast.LENGTH_SHORT).show()
+
+                        // Clear fields after success
+                        editTitle.text.clear()
+                        editLat.text.clear()
+                        editLon.text.clear()
+                    } else {
+                        Toast.makeText(requireContext(), "Failed to create landmark", Toast.LENGTH_SHORT).show()
+                    }
+                }
+
+                override fun onFailure(call: Call<Void>, t: Throwable) {
+                    Toast.makeText(requireContext(), "Error: ${t.message}", Toast.LENGTH_SHORT).show()
+                }
+            })
     }
 }
