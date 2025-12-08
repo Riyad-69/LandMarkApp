@@ -1,14 +1,23 @@
 package com.cse489.landmarkapp
 
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import retrofit2.Call
+import retrofit2.Callback
+import retrofit2.Response
 
 class RecordsFragment : Fragment() {
+
+    private lateinit var recyclerView: RecyclerView
+    private lateinit var adapter: LandmarkAdapter
+    private val landmarks = mutableListOf<Landmark>()
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -21,16 +30,43 @@ class RecordsFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        val recyclerView = view.findViewById<RecyclerView>(R.id.recyclerViewLandmarks)
+        recyclerView = view.findViewById(R.id.recyclerViewLandmarks)
         recyclerView.layoutManager = LinearLayoutManager(requireContext())
 
-        // Temporary sample data (we will replace with API data later)
-        val sampleData = listOf(
-            Landmark(1, "Cox's Bazar", 21.4272, 92.0058, ""),
-            Landmark(2, "Sundarbans", 21.9497, 89.1833, ""),
-            Landmark(3, "Lalbagh Fort", 23.7188, 90.3880, "")
-        )
+        adapter = LandmarkAdapter(landmarks)
+        recyclerView.adapter = adapter
 
-        recyclerView.adapter = LandmarkAdapter(sampleData)
+        loadDataFromApi()
+    }
+
+    private fun loadDataFromApi() {
+        ApiClient.api.getLandmarks().enqueue(object : Callback<List<Landmark>> {
+            override fun onResponse(
+                call: Call<List<Landmark>>,
+                response: Response<List<Landmark>>
+            ) {
+                Log.d("API_DEBUG", "Response code: ${response.code()}")
+                Log.d("API_DEBUG", "Raw body: ${response.body()}")
+
+                if (response.isSuccessful && response.body() != null) {
+                    val data = response.body()!!
+
+                    if (data.isEmpty()) {
+                        Toast.makeText(requireContext(), "No records found on server", Toast.LENGTH_SHORT).show()
+                    }
+
+                    landmarks.clear()
+                    landmarks.addAll(data)
+                    adapter.notifyDataSetChanged()
+                } else {
+                    Toast.makeText(requireContext(), "Failed to load data (server error)", Toast.LENGTH_SHORT).show()
+                }
+            }
+
+            override fun onFailure(call: Call<List<Landmark>>, t: Throwable) {
+                Log.e("API_DEBUG", "Error calling API", t)
+                Toast.makeText(requireContext(), "Network error: ${t.message}", Toast.LENGTH_SHORT).show()
+            }
+        })
     }
 }
