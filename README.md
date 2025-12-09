@@ -210,8 +210,9 @@ The app should start on the Overview (map) screen.
 
   * Retrofit configuration
   * Glide usage
-  * OSMDroid map implementation
-* AI tools were used only for explanation and refinement, and all generated code was reviewed and customized by the student.
+  * OSMDroid map implementation(Open Street Map)
+  * ChatGPT
+  
 
 ---
 
