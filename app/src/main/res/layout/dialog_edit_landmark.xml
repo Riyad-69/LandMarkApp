@@ -2,6 +2,7 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:importantForAutofill="no"
     android:orientation="vertical"
     android:padding="16dp">
 
@@ -9,35 +10,39 @@
         android:id="@+id/editTitleDialog"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:hint="Title" />
+        android:hint="@string/title_hint"
+        android:importantForAutofill="no"
+        android:inputType="textCapSentences" />
 
     <EditText
         android:id="@+id/editLatDialog"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:hint="Latitude"
-        android:inputType="numberDecimal"
+        android:hint="@string/latitude_hint"
+        android:importantForAutofill="no"
+        android:inputType="numberDecimal|numberSigned"
         android:layout_marginTop="8dp" />
 
     <EditText
         android:id="@+id/editLonDialog"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:hint="Longitude"
-        android:inputType="numberDecimal"
+        android:hint="@string/longitude_hint"
+        android:importantForAutofill="no"
+        android:inputType="numberDecimal|numberSigned"
         android:layout_marginTop="8dp" />
 
     <Button
         android:id="@+id/btnSaveChanges"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Save changes"
+        android:text="@string/save_changes"
         android:layout_marginTop="12dp" />
 
     <Button
         android:id="@+id/btnCancelEdit"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Cancel"
+        android:text="@string/cancel"
         android:layout_marginTop="4dp" />
 </LinearLayout>

@@ -14,8 +14,9 @@ class MainActivity : AppCompatActivity() {
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        // Load first screen by default (Overview)
-        loadFragment(OverviewFragment())
+        if (savedInstanceState == null) {
+            loadFragment(OverviewFragment())
+        }
 
         // Handle bottom navigation clicks
         binding.bottomNav.setOnItemSelectedListener { menuItem ->

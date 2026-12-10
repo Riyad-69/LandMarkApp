@@ -1,5 +1,36 @@
 <resources>
     <string name="app_name">LandMarkApp</string>
-    <!-- TODO: Remove or change this placeholder text -->
-    <string name="hello_blank_fragment">Hello blank fragment</string>
+    <string name="nav_overview">Overview</string>
+    <string name="nav_records">Records</string>
+    <string name="nav_new_entry">New Entry</string>
+    <string name="title_hint">Title</string>
+    <string name="latitude_hint">Latitude</string>
+    <string name="longitude_hint">Longitude</string>
+    <string name="pick_image">Pick image</string>
+    <string name="change_image">Change image</string>
+    <string name="landmark_image">Landmark image</string>
+    <string name="save_landmark">Save landmark</string>
+    <string name="save_changes">Save changes</string>
+    <string name="cancel">Cancel</string>
+    <string name="edit_landmark">Edit landmark</string>
+    <string name="delete_landmark">Delete landmark</string>
+    <string name="saving">Saving…</string>
+    <string name="retry">Try again</string>
+    <string name="loading_landmarks">Loading landmarks…</string>
+    <string name="no_landmarks">No landmarks found.</string>
+    <string name="untitled_landmark">Untitled landmark</string>
+    <string name="landmark_coordinates">%1$s, %2$s</string>
+    <string name="landmark_created">Landmark created.</string>
+    <string name="landmark_updated">Landmark updated.</string>
+    <string name="landmark_deleted">Landmark deleted.</string>
+    <string name="error_title_required">Enter a title.</string>
+    <string name="error_latitude_invalid">Enter a valid latitude.</string>
+    <string name="error_latitude_range">Latitude must be between -90 and 90.</string>
+    <string name="error_longitude_invalid">Enter a valid longitude.</string>
+    <string name="error_longitude_range">Longitude must be between -180 and 180.</string>
+    <string name="error_loading_landmarks">Could not load landmarks.</string>
+    <string name="error_saving_landmark">Could not save the landmark.</string>
+    <string name="error_updating_landmark">Could not update the landmark.</string>
+    <string name="error_deleting_landmark">Could not delete the landmark.</string>
+    <string name="error_network">Network request failed. Check your connection and try again.</string>
 </resources>

@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:importantForAutofill="no">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -14,32 +15,35 @@
             android:id="@+id/editTitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Title"
-            android:inputType="text" />
+            android:hint="@string/title_hint"
+            android:importantForAutofill="no"
+            android:inputType="textCapSentences" />
 
         <!-- Latitude -->
         <EditText
             android:id="@+id/editLat"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Latitude"
+            android:hint="@string/latitude_hint"
             android:layout_marginTop="8dp"
-            android:inputType="numberDecimal" />
+            android:importantForAutofill="no"
+            android:inputType="numberDecimal|numberSigned" />
 
         <!-- Longitude -->
         <EditText
             android:id="@+id/editLon"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Longitude"
+            android:hint="@string/longitude_hint"
             android:layout_marginTop="8dp"
-            android:inputType="numberDecimal" />
+            android:importantForAutofill="no"
+            android:inputType="numberDecimal|numberSigned" />
 
         <Button
             android:id="@+id/btnPickImage"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Pick Image"
+            android:text="@string/pick_image"
             android:layout_marginTop="12dp" />
 
         <ImageView
@@ -47,6 +51,7 @@
             android:layout_width="match_parent"
             android:layout_height="180dp"
             android:layout_marginTop="8dp"
+            android:contentDescription="@string/landmark_image"
             android:scaleType="centerCrop"
             android:src="@mipmap/ic_launcher" />
 
@@ -54,7 +59,7 @@
             android:id="@+id/btnSave"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Save Landmark"
+            android:text="@string/save_landmark"
             android:layout_marginTop="16dp" />
 
     </LinearLayout>
