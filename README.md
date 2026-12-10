@@ -1,225 +1,103 @@
+# LandMarkApp
 
-# LandmarkApp
-
-LandmarkApp is an Android application developed for the CSE 489 Mobile Application Development midterm lab exam.
-The app communicates with a remote REST API to create, read, update, and delete landmark records stored on a backend server.
-Each landmark includes a title, geographic coordinates, and an image.
-this is the Debugapk version link
-https://drive.google.com/file/d/1LCayzKCIwO82nS0BA4CV5AM_aHdw5vD3/view?usp=sharing
-
-The application consists of three main screens accessible through a bottom navigation bar:
-
-1. Overview – Map view of all landmarks
-2. Records – List view of all landmarks
-3. New Entry – Form for creating new landmarks
-
-
-
-## App Summary
-
-LandmarkApp is designed to help users view and manage geographic landmarks in Bangladesh. It retrieves data from the provided REST API and displays it in both map and list formats. Users can add new landmarks, edit existing entries, and delete outdated or incorrect information.
-All network interactions are performed through Retrofit, and images are loaded using Glide.
-
----
+LandMarkApp is an Android application for viewing and managing geographic landmarks. It uses the project’s remote REST API and presents landmark records on an OpenStreetMap map and in a list.
 
 ## Features
 
-### 1. Navigation and Layout
+- Browse server-provided landmarks on a map centered on Bangladesh.
+- Browse landmark titles, coordinates, and available images in a list.
+- Create a landmark with a title, latitude, longitude, and optional image selected with Android’s photo picker.
+- Edit a landmark’s title and coordinates, or delete it from the map marker sheet.
+- Validate required titles and coordinate formats and ranges before sending requests.
+- Show retry controls when the map or records request fails.
 
-* Uses a single-activity architecture with multiple fragments.
-* Bottom navigation bar provides access to:
+Image selection and upload are available when creating a record. Editing an existing record does not replace its image because the current update request sends only the ID, title, latitude, and longitude.
 
-  * Map view
-  * Records list
-  * Landmark creation form
+## Technologies
 
-### 2. Map-Based Display (Overview)
+- Kotlin and Android SDK (minSdk 23, compileSdk 36)
+- AndroidX Fragments, Activity Result APIs, and RecyclerView
+- Material Components
+- Retrofit, Gson, and OkHttp for REST requests
+- Glide for image loading
+- OSMDroid for map display
 
-* Displays an interactive map centered on Bangladesh.
-* All landmarks are shown using custom markers.
-* Tapping a marker opens a bottom sheet with:
+Direct dependency versions are pinned in gradle/libs.versions.toml.
 
-  * Title
-  * Thumbnail image
-  * Edit and Delete options
-* Updates and deletions refresh the map automatically.
+## Project structure
 
-### 3. List-Based Display (Records)
+~~~text
+app/src/main/java/com/cse489/landmarkapp/
+  ApiClient.kt                 Retrofit setup and API base URL
+  Landmark.kt                  Landmark response model
+  LandmarkApi.kt               GET, POST, PUT, and DELETE requests
+  LandmarkAdapter.kt           Records list adapter
+  LandmarkInputValidator.kt    Shared form validation
+  LandmarkImageUrl.kt          Image URL resolution
+  NewEntryFragment.kt          Create form and image upload
+  OverviewFragment.kt          Map, marker actions, and editing
+  RecordsFragment.kt           Landmark list
+~~~
 
-* Uses RecyclerView and CardView to present landmarks cleanly.
-* Each list item includes:
+The single MainActivity hosts three fragments. The map and records screens fetch landmarks with GET; creating, editing, and deleting use the corresponding API request in LandmarkApi.
 
-  * Title
-  * Latitude and longitude
-  * Thumbnail image
-* Data is loaded directly from the server using GET requests.
+## Requirements
 
-### 4. Landmark Creation (New Entry)
+- Android Studio with Android SDK Platform 36 installed
+- JDK 17 or newer to run the Gradle/Android Gradle Plugin build
+- Internet access for Gradle dependency downloads, map tiles, and API requests
 
-* Provides a form with fields for:
+The app’s Java and Kotlin bytecode targets remain Java 11; this is separate from the JDK used to run Gradle.
 
-  * Title
-  * Latitude
-  * Longitude
-  * Image preview placeholder
-* On submission, the app sends a POST request to create the record.
-* Shows a Snackbar message on successful creation.
+## Build and run
 
-### 5. CRUD Operations
+1. Clone this repository and open it in Android Studio.
+2. Install Android SDK Platform 36 when prompted.
+3. Use JDK 17 or newer for the Gradle JDK setting.
+4. Sync Gradle, then run the app configuration on a device or emulator.
 
-* **Create** – POST request from New Entry screen
-* **Read** – GET request on Overview and Records screens
-* **Update** – PUT request from the map bottom sheet
-* **Delete** – DELETE request from the map bottom sheet
+From the repository root, a debug APK can also be built with:
 
-### 6. Error and Feedback Handling
+~~~powershell
+.\gradlew.bat assembleDebug
+~~~
 
-* Snackbar used for confirmation messages.
-* AlertDialog used for data load failures.
-* Toasts used for secondary status messages.
+The app uses the API base URL https://labs.anontech.info/cse489/t3/, declared in ApiClient.kt. It does not require a local API key or password. Requests and map tiles require an internet connection.
 
----
+## API requests
 
-## Technologies Used
+The API endpoint is https://labs.anontech.info/cse489/t3/api.php.
 
-* **Kotlin**
-* **Android SDK (minSdk 23)**
-* **Retrofit + Gson** for networking
-* **OkHttp** for HTTP requests
-* **Glide** for image loading
-* **OSMDroid** for interactive maps
-* **RecyclerView / CardView**
-* **Material Design components**
+| Operation | Request |
+| --- | --- |
+| Read | GET /api.php |
+| Create | POST /api.php as multipart form data with title, lat, lon, and optional image |
+| Update | PUT /api.php as URL-encoded id, title, lat, and lon |
+| Delete | DELETE /api.php?id={id} |
 
----
+The app uses the existing endpoint and request formats in this repository. It does not control the availability or behavior of the remote service.
 
-## REST API Information
+## Testing
 
-Base URL:
+Run local validation tests with:
 
-```
-https://labs.anontech.info/cse489/t3/api.php
-```
+~~~powershell
+.\gradlew.bat testDebugUnitTest
+~~~
 
-### GET (Retrieve Landmarks)
+Run the navigation smoke test on a connected Android device or emulator with:
 
-* Returns a JSON array containing:
+~~~powershell
+.\gradlew.bat connectedDebugAndroidTest
+~~~
 
-  * id
-  * title
-  * lat
-  * lon
-  * image
+Build the debug variant with assembleDebug. Android Studio can also run the app’s lintDebug task.
 
-### POST (Create Landmark)
+## Known limitations
 
-* Requires multipart/form-data:
-
-  * title
-  * lat
-  * lon
-  * image (optional)
-
-### PUT (Update Landmark)
-
-* Requires x-www-form-urlencoded:
-
-  * id
-  * title
-  * lat
-  * lon
-  * image (optional)
-
-### DELETE (Delete Landmark)
-
-* Requires:
-
-  ```
-  DELETE /api.php?id={id}
-  ```
-
----
-
-## Setup Instructions
-
-### Requirements
-
-* Android Studio (Giraffe or newer recommended)
-* JDK 11
-* Internet connection (for API calls and map tiles)
-
-### Steps
-
-1. Clone the repository:
-
-   ```
-   git clone https://github.com/Riyad-69/LandmarkApp.git
-   ```
-2. Open the project in Android Studio.
-3. Allow Gradle to download dependencies.
-4. Connect a device or open an emulator.
-5. Run the project.
-
-The app should start on the Overview (map) screen.
-
----
-
-## How to Use the Application
-
-### Viewing Landmarks
-
-* Use the Overview tab to see markers on the map.
-* Use the Records tab to browse a list of all landmarks.
-
-### Creating a New Landmark
-
-* Open the New Entry tab.
-* Enter title, latitude, and longitude.
-* Tap “Save Landmark.”
-* A Snackbar confirms success.
-
-### Editing a Landmark
-
-* Tap a marker on the map.
-* Select “Edit.”
-* Modify the values and save.
-
-### Deleting a Landmark
-
-* Tap a marker on the map.
-* Select “Delete.”
-* The marker and list entry are removed after successful deletion.
-
----
-
-## Known Limitations
-
-* Image upload (selecting from gallery and uploading via POST) is not fully implemented.
-* GPS auto-detection for new entries is not implemented; values must be entered manually.
-* Image resizing to 800×600 before upload is not implemented.
-* Swipe-to-edit/delete is not implemented in the Records list view.
-* Offline caching (Room/SQLite) is not included.
-* Some operations still use Toast messages instead of more advanced UI components.
-
----
-
-## Academic Integrity and Tools Used
-
-* All core logic, UI design, and API integration were written by the student.
-* Documentation and official examples were used for:
-
-  * Retrofit configuration
-  * Glide usage
-  * OSMDroid map implementation(Open Street Map)
-  * ChatGPT
-  
-
----
-
-## Possible Future Improvements
-
-* Implement file picker and image upload in POST and PUT operations.
-* Auto-detect user location and autofill coordinates.
-* Resize images automatically before sending them to the API.
-* Add swipe actions to the Records screen.
-* Add offline data caching for improved performance.
+- The API endpoint is fixed in ApiClient.kt; there is no in-app server configuration.
+- Images can be selected and sent when creating a record, but existing images cannot be changed through the current edit form.
+- Images are not resized before upload.
+- New-entry coordinates are entered manually; GPS lookup and offline storage are not implemented.
+- Map tiles and landmark records are unavailable without a network connection.
+- This repository does not currently include screenshots or a declared software license.

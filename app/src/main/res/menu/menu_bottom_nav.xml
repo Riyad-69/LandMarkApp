@@ -3,14 +3,14 @@
 
     <item
         android:id="@+id/nav_overview"
-        android:title="Overview" />
+        android:title="@string/nav_overview" />
 
     <item
         android:id="@+id/nav_records"
-        android:title="Records" />
+        android:title="@string/nav_records" />
 
     <item
         android:id="@+id/nav_new_entry"
-        android:title="New Entry" />
+        android:title="@string/nav_new_entry" />
 
 </menu>
